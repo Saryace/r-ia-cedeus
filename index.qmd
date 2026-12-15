@@ -1,0 +1,8 @@
+---
+title: "Ciclovías en la comuna de Santiago Centro"
+format:
+  pdf:
+    toc: true
+    number-sections: true
+    colorlinks: true
+---
