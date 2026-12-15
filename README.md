@@ -2,36 +2,152 @@
 
 Material del taller **"Introducción a R y reproducibilidad"** y **"Flujos de trabajo con R e inteligencia artificial"** (CEDEUS, 2026).
 
-El proyecto muestra un flujo de trabajo completo y reproducible:
+## Descripción
 
-1.  Cargar el catastro nacional de ciclovías (julio 2026).
-2.  Filtrar las ciclovías de la comuna de **Santiago**.
-3.  Hacer un mapa.
-4.  Usar un modelo de lenguaje **local** (Ollama + `{ellmer}`) para agrupar en categorías las sugerencias ciudadanas sobre ciclovías.
+Este proyecto muestra un flujo de trabajo completo y reproducible en R. A partir del catastro nacional de ciclovías (julio 2026) se filtra la comuna de **Santiago** y se hace un mapa. Luego se usa un modelo de lenguaje desde R, con el paquete [{ellmer}](https://ellmer.tidyverse.org/), para agrupar en categorías las sugerencias ciudadanas sobre ciclovías. Todo termina en un informe PDF hecho con Quarto (`index.qmd`).
+
+Practicamos tres hábitos: **los datos originales no se tocan**, **todo se hace con código** y **todo lo que genera la IA se revisa** antes de usarlo.
 
 ## Estructura del proyecto
 
 ```         
 r-ia-cedeus/
 ├── datos/
-│   ├── originales/                       # NO se modifican, solo se leen
-│   │   ├── CICLOVnac_jul2026/
-│   │   │   ├── CICLOVIA_jul2026.xlsx
-│   │   │   └── SHP/CICLOVIA_jul2026.shp  # catastro nacional de ciclovías
+│   ├── originales/                        # NO se modifican, solo se leen
+│   │   ├── CICLOVnac_jul2026/SHP/         # catastro nacional de ciclovías
 │   │   └── sugerencias_ciclovias_cehu_2019.csv
-│   └── procesados/                       # todo lo que genera el código
-├── codigo/
-│   ├── 01_filtrar_ciclovias_santiago.R
-│   ├── 02_mapa_ciclovias_santiago.R
-│   └── 03_agrupar_sugerencias_ellmer.R
-├── resultados/
-│   ├── fig01_mapa_ciclovias_santiago.png
-│   └── tab01_sugerencias_agrupadas.csv
-├── index.qmd                             # informe en Quarto
-├── renv.lock                             # versiones de los paquetes
+│   └── procesados/                        # lo genera el código
+├── resultados/                            # figuras y tablas generadas
+├── index.qmd                              # informe en Quarto (todo el análisis)
+├── renv.lock                              # versiones de los paquetes
 ├── r-ia-cedeus.Rproj
 └── README.md
 ```
+
+## Qué hace el código
+
+Todo el análisis está en [`index.qmd`](index.qmd). Al renderizarlo se ejecutan estos pasos:
+
+| Paso | Bloque en `index.qmd` | Qué hace | Genera |
+|------------------|------------------|------------------|------------------|
+| 1 | `setup` | Carga los paquetes y define qué modelo de lenguaje se usa (`modelo`). | — |
+| 2 | `datos-ciclovias` | Lee el shapefile nacional, limpia los nombres de columnas, filtra la comuna de Santiago y elimina la coordenada Z (el archivo mezcla tramos 2D y 3D). Calcula tramos y km por etapa y por tipo. | `datos/procesados/ciclovias_santiago.gpkg` |
+| 3 | `tbl-etapa`, `tbl-tipo` | Tablas de tramos y kilómetros por etapa y por tipo de ciclovía. | Tablas 1 y 2 del PDF |
+| 4 | `fig-mapa` | Mapa de las ciclovías de Santiago coloreadas por etapa. | `resultados/fig01_mapa_ciclovias_santiago.png` |
+| 5 | `ellmer` | Envía cada sugerencia ciudadana al modelo de lenguaje y le pide una categoría de una lista fija. Guarda el resultado junto al nombre del modelo y la fecha. **Solo llama al modelo si el CSV no existe.** | `resultados/tab01_sugerencias_agrupadas.csv` |
+| 6 | `tbl-categorias` | Resume las sugerencias por categoría y nombra el modelo usado. | Tabla 3 del PDF |
+| 7 | `tbl-anexo` | Lista la categoría asignada a cada sugerencia, para revisarla. | Anexo del PDF |
+
+Para repetir la clasificación (por ejemplo, con otro modelo), borra `resultados/tab01_sugerencias_agrupadas.csv` y vuelve a renderizar.
+
+## Preparación
+
+### R, RStudio y paquetes
+
+Necesitas una versión reciente de [R](https://cran.r-project.org/) y de [RStudio](https://posit.co/download/rstudio-desktop/). Abre `r-ia-cedeus.Rproj` y ejecuta en la consola:
+
+``` r
+install.packages("renv")
+renv::restore()
+```
+
+Así se instalan los paquetes (`tidyverse`, `sf`, `janitor`, `ellmer`, `knitr`) en las mismas versiones que usamos.
+
+> En Mac, si `sf` falla al instalarse, prueba con `renv::install("sf", type = "binary")`.
+
+### Quarto y LaTeX (para el PDF)
+
+[Quarto](https://quarto.org/docs/get-started/) viene incluido en RStudio. Para generar PDF hace falta LaTeX; la forma más simple es TinyTeX. En la terminal:
+
+``` bash
+quarto install tinytex
+```
+
+Como el informe está en español, instala también el soporte de idioma:
+
+``` bash
+tlmgr install babel-spanish hyphen-spanish
+```
+
+Para generar el informe, usa el botón **Render** en RStudio o:
+
+``` bash
+quarto render index.qmd
+```
+
+## Modelo de lenguaje: elige una opción
+
+El paso 5 necesita un modelo de lenguaje. Puedes usar un modelo **en la nube (API)** o un modelo **local**.
+
+|   | API (Gemini) | Local (Ollama) |
+|------------------------|------------------------|------------------------|
+| Privacidad | Los datos van a un tercero | Los datos no salen de tu computador |
+| Costo | Capa gratuita, luego se paga por token | Gratis (solo electricidad) |
+| Requisito | Una API key | Suficiente memoria RAM |
+| Función en `{ellmer}` | `chat_google_gemini()` | `chat_ollama()` |
+
+Por defecto, `index.qmd` usa un modelo local. Para cambiar de opción, edita el bloque `ellmer`: reemplaza `chat_ollama(model = modelo, ...)` por `chat_google_gemini(...)` y cambia `modelo` en el bloque `setup` para que el informe diga qué modelo se usó.
+
+### Opción A: modelo por API (Gemini)
+
+Usamos la capa gratuita de Google Gemini. Hay más detalles en [la guía del taller de Riva Quiroga](https://github.com/rivaquiroga/ia-generativa-analisis-de-datos/blob/main/gemini-api-key.md). En resumen:
+
+1.  Crea una API key en [Google AI Studio](https://aistudio.google.com/api-keys).
+2.  Ejecuta `usethis::edit_r_environ()` y agrega la línea `GEMINI_API_KEY=TU_API_KEY`.
+3.  Guarda el archivo y reinicia R.
+
+> **⚠️ Importante:** la API key funciona como una contraseña. Nunca la escribas dentro de un script ni la subas a GitHub.
+
+Para comprobar que funciona:
+
+``` r
+library(ellmer)
+chat <- chat_google_gemini()
+chat$chat("Responde solo: estamos ready!!")
+```
+
+### Opción B: modelo local (Ollama)
+
+Con [Ollama](https://ollama.com) el modelo corre **en tu propio computador**: los datos nunca salen de tu máquina y no hay costo por token.
+
+> ⚠️ Cómo instalarlo y qué modelo usar **depende de tu sistema operativo y de la memoria RAM de tu computador**.
+
+**1. Instalar Ollama** desde [**https://ollama.com/download**](https://ollama.com/download){.uri}:
+
+| Sistema | Cómo instalar |
+|------------------------------------|------------------------------------|
+| **macOS** | Descarga la app, muévela a *Aplicaciones* y ábrela. Queda un ícono en la barra de menú. |
+| **Windows** | Descarga y ejecuta el instalador `.exe`. |
+| **Linux** | Sigue el comando de instalación indicado en la página de descarga. |
+
+**2. Verificar la instalación.** Abre una terminal (en Windows, *PowerShell*) y escribe:
+
+``` bash
+ollama --version
+```
+
+Si aparece un número de versión, quedó instalado. Si dice `command not found`, cierra y vuelve a abrir la terminal, o asegúrate de que la app de Ollama esté abierta.
+
+**3. Elegir y descargar un modelo según tu RAM.** El modelo debe caber en la memoria del computador; si es demasiado grande, funcionará extremadamente lento.
+
+| RAM de tu computador | Tamaño de modelo recomendado | Ejemplo |
+|------------------------|------------------------|------------------------|
+| 8 GB | Pequeño (1–4 mil millones de parámetros, \~2–3 GB) | `ollama pull llama3.2` |
+| 16 GB | Mediano (7–12 mil millones de parámetros, \~5–8 GB) | `ollama pull qwen3.5:9b` |
+| 32 GB o más | Grande (14–30 mil millones de parámetros) | Explora el [catálogo de Ollama](https://ollama.com/library) |
+
+Los nombres de modelos cambian seguido: revisa el [catálogo de Ollama](https://ollama.com/library). Un modelo pequeño basta para probar, pero clasifica peor: **revisa siempre el anexo del informe**.
+
+**4. Comprobar desde R:**
+
+``` r
+library(ellmer)
+models_ollama()                       # modelos instalados
+chat <- chat_ollama(model = "llama3.2")
+chat$chat("Responde solo: estamos ready!!")
+```
+
+El nombre del modelo que descargaste es el que va en `modelo <- "..."`, en el bloque `setup` de `index.qmd`.
 
 ## Tres reglas mínimas de reproducibilidad
 
@@ -41,182 +157,19 @@ r-ia-cedeus/
 
 Además, los nombres de archivos y columnas siguen estas reglas: sin espacios, tildes ni ñ, en `snake_case`, y con números o fechas al inicio para que se ordenen solos.
 
-## Cómo empezar
-
-1.  Descarga o clona el repositorio y abre `r-ia-cedeus.Rproj` en RStudio.
-2.  Instala los paquetes en las mismas versiones que usamos:
-
-``` r
-install.packages("renv")
-renv::restore()
-```
-
-3.  Ejecuta los scripts de `codigo/` en orden (`01_`, `02_`, `03_`), o renderiza `index.qmd`.
-
-Paquetes principales: `tidyverse`, `sf`, `janitor` y `ellmer`.
-
-------------------------------------------------------------------------
-
-## 1. Cargar librerías y filtrar la comuna de Santiago
-
-`codigo/01_filtrar_ciclovias_santiago.R`
-
-``` r
-# 01_filtrar_ciclovias_santiago.R
-# Objetivo: leer el catastro nacional de ciclovías y quedarnos con Santiago
-# Autor: Nombre · Fecha: 2026-12-16
-
-# Paquetes ----
-library(tidyverse)
-library(sf)
-library(janitor)
-
-# Importar ----
-ciclovias <- st_read("datos/originales/CICLOVnac_jul2026/SHP/CICLOVIA_jul2026.shp") |>
-  clean_names()   # REGIÓN -> region, EJE_VIA -> eje_via, etc.
-
-# Revisar ----
-glimpse(ciclovias)
-count(ciclovias, region)
-
-# Filtrar ----
-# Se puede filtrar por nombre de comuna o por código (CUT) 13101
-ciclovias_santiago <- ciclovias |>
-  filter(comuna == "Santiago")
-
-# Resumen: km por tipo y etapa
-ciclovias_santiago |>
-  st_drop_geometry() |>
-  group_by(tipo, etapa) |>
-  summarise(km_total = sum(km, na.rm = TRUE), .groups = "drop") |>
-  arrange(desc(km_total))
-
-# Guardar ----
-st_write(ciclovias_santiago,
-         "datos/procesados/ciclovias_santiago.gpkg",
-         delete_dsn = TRUE)
-```
-
-## 2. Imprimir el mapa
-
-`codigo/02_mapa_ciclovias_santiago.R`
-
-``` r
-# 02_mapa_ciclovias_santiago.R
-# Objetivo: mapa de las ciclovías de Santiago según su etapa
-
-library(tidyverse)
-library(sf)
-
-ciclovias_santiago <- st_read("datos/procesados/ciclovias_santiago.gpkg")
-
-mapa <- ggplot(ciclovias_santiago) +
-  geom_sf(aes(color = etapa), linewidth = 0.8) +
-  scale_color_viridis_d() +            # paleta apta para daltonismo
-  labs(
-    title   = "Ciclovías en la comuna de Santiago",
-    color   = "Etapa",
-    caption = "Fuente: catastro nacional de ciclovías, julio 2026"
-  ) +
-  theme_minimal()
-
-mapa
-
-ggsave("resultados/fig01_mapa_ciclovias_santiago.png",
-       mapa, width = 7, height = 7, dpi = 300)
-```
-
-## 3. Agrupar las sugerencias con `{ellmer}` y un modelo local
-
-`datos/originales/sugerencias_ciclovias_cehu_2019.csv` tiene \~55 sugerencias ciudadanas con su porcentaje de menciones. Muchas dicen lo mismo con otras palabras ("Tramos continuos/conectadas", "Mejor conectadas/toda la ciudad"...), así que le pedimos a un LLM que las agrupe en pocas categorías.
-
-Usamos un **modelo local con Ollama**: los datos no salen del computador y no se paga por token.
-
-Antes, en la terminal:
-
-``` bash
-ollama serve
-ollama pull llama3.3
-```
-
-`codigo/03_agrupar_sugerencias_ellmer.R`
-
-``` r
-# 03_agrupar_sugerencias_ellmer.R
-# Objetivo: agrupar sugerencias ciudadanas en categorías con un LLM local
-# Uso de IA: las categorías las asigna llama3.3 (Ollama) y se revisan a mano
-
-library(tidyverse)
-library(ellmer)
-
-sugerencias <- read_csv("datos/originales/sugerencias_ciclovias_cehu_2019.csv")
-
-categorias <- c("Más infraestructura", "Conectividad", "Seguridad y diseño",
-                "Educación y fiscalización", "Mantención", "Otros")
-
-# Rol + instrucciones claras + por qué
-chat <- chat_ollama(
-  model = "llama3.3",
-  system_prompt = paste(
-    "Eres experta en movilidad urbana y planificación de ciclovías.",
-    "Clasificas sugerencias ciudadanas para resumirlas en un informe,",
-    "por eso cada sugerencia va en una sola categoría de esta lista:",
-    paste(categorias, collapse = ", ")
-  )
-)
-
-# Pedimos una respuesta estructurada (una tabla), no texto libre
-tipo_respuesta <- type_array(
-  type_object(
-    sugerencia = type_string("La sugerencia, copiada tal cual"),
-    categoria  = type_enum(categorias, "Categoría asignada")
-  )
-)
-
-clasificacion <- chat$chat_structured(
-  paste(sugerencias$sugerencia, collapse = "\n"),
-  type = tipo_respuesta
-)
-
-# Unir con los porcentajes y sumar por categoría
-sugerencias_agrupadas <- sugerencias |>
-  left_join(clasificacion, by = "sugerencia")
-
-# Revisar: ¿quedó alguna sin categoría o mal clasificada?
-sugerencias_agrupadas |> filter(is.na(categoria))
-sugerencias_agrupadas |> arrange(categoria) |> print(n = Inf)
-
-resumen <- sugerencias_agrupadas |>
-  group_by(categoria) |>
-  summarise(porcentaje = sum(porcentaje), n_sugerencias = n()) |>
-  arrange(desc(porcentaje))
-
-resumen
-
-write_csv(sugerencias_agrupadas, "resultados/tab01_sugerencias_agrupadas.csv")
-```
-
-> El resultado de un LLM puede variar entre ejecuciones y entre modelos. Por eso guardamos la clasificación en `resultados/` y la **revisamos a mano** antes de usarla en el informe.
-
-### Sin Ollama
-
-`{ellmer}` usa la misma sintaxis con otros proveedores, por ejemplo `chat_anthropic()` o `chat_openai()`. Necesitan una API key en `.Renviron` (nunca en el código) y los datos salen de tu computador. Si tus datos son privados, comparte con la IA solo su estructura o una base sintética (`glimpse()`), no los datos reales.
-
-------------------------------------------------------------------------
-
 ## Uso de inteligencia artificial
 
 Declaramos dónde y cómo se usó IA en este proyecto:
 
-- `codigo/03_agrupar_sugerencias_ellmer.R`: un modelo local (llama3.3 vía Ollama) asigna una categoría a cada sugerencia. La clasificación final fue revisada por una persona.
-- Por ejemplo, yo usé Claude Antropic para editar el README y código.
+- `index.qmd`, bloque `ellmer`: un modelo de lenguaje asigna una categoría a cada sugerencia. El modelo usado queda registrado en `resultados/tab01_sugerencias_agrupadas.csv` y en el informe. La clasificación final fue revisada por una persona.
+- Por ejemplo, yo usé Claude (Anthropic) para editar el README y el código.
 
 La autora o autor responde por el código y los resultados, aunque parte los haya generado una IA.
 
 ## Datos
 
-- **Catastro nacional de ciclovías, julio 2026** (`CICLOVnac_jul2026`). Shapefile en WGS84 (EPSG:4326). [Completar: institución y enlace de descarga.]
-- **Sugerencias ciudadanas sobre ciclovías, CEHU 2019** (`sugerencias_ciclovias_cehu_2019.csv`). Columnas: `sugerencia`, `porcentaje`. [Completar: fuente.]
+- **Catastro nacional de ciclovías, julio 2026** (`CICLOVnac_jul2026`). Shapefile en WGS84 (EPSG:4326). [Sectra y MTT](https://movilidadactiva.sectra.gob.cl/renovado-visor-de-ciclovias/)
+- **Sugerencias ciudadanas sobre ciclovías, CEHU 2019** (`sugerencias_ciclovias_cehu_2019.csv`). Columnas: `sugerencia`, `porcentaje`. [Biblioteca MINVU](https://catalogo.minvu.cl/bib/25266)
 
 ## Referencias
 
@@ -227,6 +180,10 @@ La autora o autor responde por el código y los resultados, aunque parte los hay
 - Andrews, M. J. *Text analysis with LLMs, Part 1*.
 - Corrales, P. *Introducción a renv*: <https://paocorrales.github.io/intro-renv/>
 - Olea, B. *renv*: <https://bastianolea.rbind.io/blog/renv/>
+
+## Créditos
+
+Las instrucciones de instalación de Gemini y Ollama se basan en el taller [IA generativa para visualización de datos con R](https://github.com/Saryace/ia-generativa-wids) (WiDS 2026), inspirado a su vez en [IA generativa para análisis de datos](https://github.com/rivaquiroga/ia-generativa-analisis-de-datos) de Riva Quiroga.
 
 ## Autora
 
