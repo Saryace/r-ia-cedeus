@@ -2,11 +2,11 @@ sugerencia,porcentaje,categoria,modelo,fecha_clasificacion
 Construir más ciclovías/más kilómetros y en lugares donde no hay,33.1,Más infraestructura,llama3.2,2026-12-14
 Educación vial normativa y respeto a ciclistas/ choferes /peatones,14.2,Educación y fiscalización,llama3.2,2026-12-14
 Señalética,10.3,Seguridad y diseño,llama3.2,2026-12-14
-Tramos continuos/conectadas,7,Más infraestructura,llama3.2,2026-12-14
+Tramos continuos/conectadas,7,Conectividad,llama3.2,2026-12-14
 Seguras,4.1,Seguridad y diseño,llama3.2,2026-12-14
 Ensanchar ciclovías,3.5,Más infraestructura,llama3.2,2026-12-14
 Delimitarlas mejor,2.5,Más infraestructura,llama3.2,2026-12-14
-Luminarias,2.4,Más infraestructura,llama3.2,2026-12-14
+Luminarias,2.4,Seguridad y diseño,llama3.2,2026-12-14
 Mejor conectadas/toda la ciudad,2.3,Conectividad,llama3.2,2026-12-14
 Mantención/pavimentación,2.1,Mantención,llama3.2,2026-12-14
 Acondicionarlas mejor,2,Más infraestructura,llama3.2,2026-12-14
@@ -15,42 +15,42 @@ Fiscalización/uso indebido/peatones,1.8,Educación y fiscalización,llama3.2,20
 Ubicarlas en calles más anchas,1.6,Más infraestructura,llama3.2,2026-12-14
 Mejor conectadas/centro,1.4,Conectividad,llama3.2,2026-12-14
 Diseñarlas mejor,1,Seguridad y diseño,llama3.2,2026-12-14
-No en calles principales,0.8,Conectividad,llama3.2,2026-12-14
+No en calles principales,0.8,Otros,llama3.2,2026-12-14
 Arreglar calles,0.8,Más infraestructura,llama3.2,2026-12-14
 Semáforos en ciclovías,0.7,Más infraestructura,llama3.2,2026-12-14
-Angostar ciclovías,0.6,Más infraestructura,llama3.2,2026-12-14
-Fomentar uso de la bicicleta,0.5,Más infraestructura,llama3.2,2026-12-14
+Angostar ciclovías,0.6,Conectividad,llama3.2,2026-12-14
+Fomentar uso de la bicicleta,0.5,Conectividad,llama3.2,2026-12-14
 Barrera entre los autos y las ciclovías,0.4,Más infraestructura,llama3.2,2026-12-14
 Diagnósticos y planificación,0.4,Más infraestructura,llama3.2,2026-12-14
 Eliminarlas,0.4,Más infraestructura,llama3.2,2026-12-14
 Mejorar accesos,0.4,Más infraestructura,llama3.2,2026-12-14
-Hacerlas en veredas,0.4,Otros,llama3.2,2026-12-14
+Hacerlas en veredas,0.4,Más infraestructura,llama3.2,2026-12-14
 Fomentar arriendo de bicicletas,0.3,Más infraestructura,llama3.2,2026-12-14
-Mejor conectadas/zona rural,0.3,Conectividad,llama3.2,2026-12-14
+Mejor conectadas/zona rural,0.3,Más infraestructura,llama3.2,2026-12-14
 No hacerlas en el bendejón central,0.3,Más infraestructura,llama3.2,2026-12-14
 Angostar veredas,0.2,Más infraestructura,llama3.2,2026-12-14
 Desagüe aguas lluvias,0.2,Más infraestructura,llama3.2,2026-12-14
-Hacerlas fuera de la ciudad,0.2,Más infraestructura,llama3.2,2026-12-14
+Hacerlas fuera de la ciudad,0.2,Otros,llama3.2,2026-12-14
 "Más áreas verdes, luego ciclovías",0.2,Más infraestructura,llama3.2,2026-12-14
 Ampliar veredas,0.1,Más infraestructura,llama3.2,2026-12-14
 Arreglo de veredas,0.1,Más infraestructura,llama3.2,2026-12-14
 Construirlas en los bandejones centrales,0.2,Más infraestructura,llama3.2,2026-12-14
-No hacerlas en veredas,0.1,Conectividad,llama3.2,2026-12-14
+No hacerlas en veredas,0.1,Más infraestructura,llama3.2,2026-12-14
 Remarcación de la parada de micro,0.1,Más infraestructura,llama3.2,2026-12-14
-Considerar la inclusión,0.1,Educación y fiscalización,llama3.2,2026-12-14
+Considerar la inclusión,0.1,Otros,llama3.2,2026-12-14
 Ampliar calles para vehículos,0.1,Más infraestructura,llama3.2,2026-12-14
 Basureros,0.1,Más infraestructura,llama3.2,2026-12-14
 Ciclovías en carreteras,0.1,Más infraestructura,llama3.2,2026-12-14
-Colocar bicicletas municipales en la comuna,0.1,Conectividad,llama3.2,2026-12-14
+Colocar bicicletas municipales en la comuna,0.1,Más infraestructura,llama3.2,2026-12-14
 Conectadas con Biotren,0.1,Conectividad,llama3.2,2026-12-14
 Construir ciclovías de doble vía,0.1,Más infraestructura,llama3.2,2026-12-14
-Debieran ser en un solo sentido,0.1,Seguridad y diseño,llama3.2,2026-12-14
+Debieran ser en un solo sentido,0.1,Conectividad,llama3.2,2026-12-14
 Dejando las ciclovías sólo en lado costero de la comuna,0.1,Más infraestructura,llama3.2,2026-12-14
 Mejor ubicación de los estacionamientos,0.1,Más infraestructura,llama3.2,2026-12-14
 Estacionamientos para autos,0.1,Más infraestructura,llama3.2,2026-12-14
 Expropiando,0.1,Otros,llama3.2,2026-12-14
-Hacerlas hacia la universidad,0.1,Conectividad,llama3.2,2026-12-14
+Hacerlas hacia la universidad,0.1,Más infraestructura,llama3.2,2026-12-14
 Más ciclovías en los lugares turísticos,0.1,Más infraestructura,llama3.2,2026-12-14
 Más ciclovías en parques,0.1,Más infraestructura,llama3.2,2026-12-14
 Lejos de las carreteras,0.1,Más infraestructura,llama3.2,2026-12-14
-Que sea más recreativa,0.1,Más infraestructura,llama3.2,2026-12-14
+Que sea más recreativa,0.1,Otros,llama3.2,2026-12-14
