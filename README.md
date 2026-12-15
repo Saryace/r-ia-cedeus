@@ -8,6 +8,15 @@ Este proyecto muestra un flujo de trabajo completo y reproducible en R. A partir
 
 Practicamos tres hábitos: **los datos originales no se tocan**, **todo se hace con código** y **todo lo que genera la IA se revisa** antes de usarlo.
 
+## Presentaciones
+
+Las diapositivas de las dos clases están en la carpeta [`ppt/`](ppt/):
+
+| Clase | Archivo | Contenidos |
+|---|---|---|
+| Introducción a R y reproducibilidad | [`2026-intro-r-repro.pptx`](ppt/2026-intro-r-repro.pptx) | Qué es la reproducibilidad, proyectos y rutas relativas, nombrar archivos y variables, scripts `.R` vs. documentos Quarto `.qmd`, tres reglas mínimas, `{renv}` y Git/GitHub. |
+| Flujos de trabajo con R e inteligencia artificial | [`2026-intro-r-llm.pptx`](ppt/2026-intro-r-llm.pptx) | Uso responsable de la IA en investigación, qué es un LLM, tokens y prompts, privacidad y datos sintéticos, chat web vs. API vs. modelo local, y cómo usar Ollama desde R con `{ellmer}`. |
+
 ## Estructura del proyecto
 
 ```         
@@ -18,6 +27,9 @@ r-ia-cedeus/
 │   │   └── sugerencias_ciclovias_cehu_2019.csv
 │   └── procesados/                        # lo genera el código
 ├── resultados/                            # figuras y tablas generadas
+├── ppt/                                   # presentaciones de las dos clases
+│   ├── 2026-intro-r-repro.pptx
+│   └── 2026-intro-r-llm.pptx
 ├── index.qmd                              # informe en Quarto (todo el análisis)
 ├── renv.lock                              # versiones de los paquetes
 ├── r-ia-cedeus.Rproj
