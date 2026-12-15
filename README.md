@@ -4,14 +4,14 @@ Material del taller **"Introducción a R y reproducibilidad"** y **"Flujos de tr
 
 El proyecto muestra un flujo de trabajo completo y reproducible:
 
-1. Cargar el catastro nacional de ciclovías (julio 2026).
-2. Filtrar las ciclovías de la comuna de **Santiago**.
-3. Hacer un mapa.
-4. Usar un modelo de lenguaje **local** (Ollama + `{ellmer}`) para agrupar en categorías las sugerencias ciudadanas sobre ciclovías.
+1.  Cargar el catastro nacional de ciclovías (julio 2026).
+2.  Filtrar las ciclovías de la comuna de **Santiago**.
+3.  Hacer un mapa.
+4.  Usar un modelo de lenguaje **local** (Ollama + `{ellmer}`) para agrupar en categorías las sugerencias ciudadanas sobre ciclovías.
 
 ## Estructura del proyecto
 
-```
+```         
 r-ia-cedeus/
 ├── datos/
 │   ├── originales/                       # NO se modifican, solo se leen
@@ -35,33 +35,33 @@ r-ia-cedeus/
 
 ## Tres reglas mínimas de reproducibilidad
 
-1. **Los datos originales no se tocan.** Viven en `datos/originales/` y solo se leen. Toda limpieza se hace con código y se guarda en `datos/procesados/`.
-2. **Todo se hace con código.** Nada de clics, copiar y pegar ni ediciones manuales.
-3. **Todo vive en un proyecto.** Abre siempre `r-ia-cedeus.Rproj` para que las rutas relativas (`datos/...`) funcionen en cualquier computador.
+1.  **Los datos originales no se tocan.** Viven en `datos/originales/` y solo se leen. Toda limpieza se hace con código y se guarda en `datos/procesados/`.
+2.  **Todo se hace con código.** Nada de clics, copiar y pegar ni ediciones manuales.
+3.  **Todo vive en un proyecto.** Abre siempre `r-ia-cedeus.Rproj` para que las rutas relativas (`datos/...`) funcionen en cualquier computador.
 
 Además, los nombres de archivos y columnas siguen estas reglas: sin espacios, tildes ni ñ, en `snake_case`, y con números o fechas al inicio para que se ordenen solos.
 
 ## Cómo empezar
 
-1. Descarga o clona el repositorio y abre `r-ia-cedeus.Rproj` en RStudio.
-2. Instala los paquetes en las mismas versiones que usamos:
+1.  Descarga o clona el repositorio y abre `r-ia-cedeus.Rproj` en RStudio.
+2.  Instala los paquetes en las mismas versiones que usamos:
 
-```r
+``` r
 install.packages("renv")
 renv::restore()
 ```
 
-3. Ejecuta los scripts de `codigo/` en orden (`01_`, `02_`, `03_`), o renderiza `index.qmd`.
+3.  Ejecuta los scripts de `codigo/` en orden (`01_`, `02_`, `03_`), o renderiza `index.qmd`.
 
 Paquetes principales: `tidyverse`, `sf`, `janitor` y `ellmer`.
 
----
+------------------------------------------------------------------------
 
 ## 1. Cargar librerías y filtrar la comuna de Santiago
 
 `codigo/01_filtrar_ciclovias_santiago.R`
 
-```r
+``` r
 # 01_filtrar_ciclovias_santiago.R
 # Objetivo: leer el catastro nacional de ciclovías y quedarnos con Santiago
 # Autor: Nombre · Fecha: 2026-12-16
@@ -101,7 +101,7 @@ st_write(ciclovias_santiago,
 
 `codigo/02_mapa_ciclovias_santiago.R`
 
-```r
+``` r
 # 02_mapa_ciclovias_santiago.R
 # Objetivo: mapa de las ciclovías de Santiago según su etapa
 
@@ -128,20 +128,20 @@ ggsave("resultados/fig01_mapa_ciclovias_santiago.png",
 
 ## 3. Agrupar las sugerencias con `{ellmer}` y un modelo local
 
-`datos/originales/sugerencias_ciclovias_cehu_2019.csv` tiene ~55 sugerencias ciudadanas con su porcentaje de menciones. Muchas dicen lo mismo con otras palabras ("Tramos continuos/conectadas", "Mejor conectadas/toda la ciudad"...), así que le pedimos a un LLM que las agrupe en pocas categorías.
+`datos/originales/sugerencias_ciclovias_cehu_2019.csv` tiene \~55 sugerencias ciudadanas con su porcentaje de menciones. Muchas dicen lo mismo con otras palabras ("Tramos continuos/conectadas", "Mejor conectadas/toda la ciudad"...), así que le pedimos a un LLM que las agrupe en pocas categorías.
 
 Usamos un **modelo local con Ollama**: los datos no salen del computador y no se paga por token.
 
 Antes, en la terminal:
 
-```bash
+``` bash
 ollama serve
 ollama pull llama3.3
 ```
 
 `codigo/03_agrupar_sugerencias_ellmer.R`
 
-```r
+``` r
 # 03_agrupar_sugerencias_ellmer.R
 # Objetivo: agrupar sugerencias ciudadanas en categorías con un LLM local
 # Uso de IA: las categorías las asigna llama3.3 (Ollama) y se revisan a mano
@@ -202,14 +202,14 @@ write_csv(sugerencias_agrupadas, "resultados/tab01_sugerencias_agrupadas.csv")
 
 `{ellmer}` usa la misma sintaxis con otros proveedores, por ejemplo `chat_anthropic()` o `chat_openai()`. Necesitan una API key en `.Renviron` (nunca en el código) y los datos salen de tu computador. Si tus datos son privados, comparte con la IA solo su estructura o una base sintética (`glimpse()`), no los datos reales.
 
----
+------------------------------------------------------------------------
 
 ## Uso de inteligencia artificial
 
 Declaramos dónde y cómo se usó IA en este proyecto:
 
 - `codigo/03_agrupar_sugerencias_ellmer.R`: un modelo local (llama3.3 vía Ollama) asigna una categoría a cada sugerencia. La clasificación final fue revisada por una persona.
-- [Completar: si se usó IA para escribir o revisar código o texto, indicar dónde.]
+- Por ejemplo, yo usé Claude Antropic para editar el README y código.
 
 La autora o autor responde por el código y los resultados, aunque parte los haya generado una IA.
 
