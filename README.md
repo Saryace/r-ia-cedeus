@@ -30,7 +30,11 @@ r-ia-cedeus/
 ├── ppt/                                   # presentaciones de las dos clases
 │   ├── 2026-intro-r-repro.pptx
 │   └── 2026-intro-r-llm.pptx
-├── index.qmd                              # informe en Quarto (todo el análisis)
+├── codigo/                                # scripts, se ejecutan en orden
+│   ├── 01_filtrar_ciclovias_santiago.R
+│   ├── 02_mapa_ciclovias_santiago.R
+│   └── 03_agrupar_sugerencias_ellmer.R
+├── index.qmd                              # informe en Quarto (lee los resultados)
 ├── renv.lock                              # versiones de los paquetes
 ├── r-ia-cedeus.Rproj
 └── README.md
@@ -38,19 +42,16 @@ r-ia-cedeus/
 
 ## Qué hace el código
 
-Todo el análisis está en [`index.qmd`](index.qmd). Al renderizarlo se ejecutan estos pasos:
+El código está separado en scripts que se ejecutan en orden. El informe `index.qmd` solo lee lo que generan los scripts y arma el PDF.
 
-| Paso | Bloque en `index.qmd` | Qué hace | Genera |
-|----|----|----|----|
-| 1 | `setup` | Carga los paquetes y define qué modelo de lenguaje se usa (`modelo`). | — |
-| 2 | `datos-ciclovias` | Lee el shapefile nacional, limpia los nombres de columnas, filtra la comuna de Santiago y elimina la coordenada Z (el archivo mezcla tramos 2D y 3D). Calcula tramos y km por etapa y por tipo. | `datos/procesados/ciclovias_santiago.gpkg` |
-| 3 | `tbl-etapa`, `tbl-tipo` | Tablas de tramos y kilómetros por etapa y por tipo de ciclovía. | Tablas 1 y 2 del PDF |
-| 4 | `fig-mapa` | Mapa de las ciclovías de Santiago coloreadas por etapa. | `resultados/fig01_mapa_ciclovias_santiago.png` |
-| 5 | `ellmer` | Envía cada sugerencia ciudadana al modelo de lenguaje y le pide una categoría de una lista fija. Guarda el resultado junto al nombre del modelo y la fecha. **Solo llama al modelo si el CSV no existe.** | `resultados/tab01_sugerencias_agrupadas.csv` |
-| 6 | `tbl-categorias` | Resume las sugerencias por categoría y nombra el modelo usado. | Tabla 3 del PDF |
-| 7 | `tbl-anexo` | Lista la categoría asignada a cada sugerencia, para revisarla. | Anexo del PDF |
+| Orden | Archivo | Qué hace | Genera |
+|---|---|---|---|
+| 1 | [`codigo/01_filtrar_ciclovias_santiago.R`](codigo/01_filtrar_ciclovias_santiago.R) | Lee el shapefile nacional, limpia los nombres de columnas, filtra la comuna de Santiago y elimina la coordenada Z (el archivo mezcla tramos 2D y 3D). | `datos/procesados/ciclovias_santiago.gpkg` |
+| 2 | [`codigo/02_mapa_ciclovias_santiago.R`](codigo/02_mapa_ciclovias_santiago.R) | Hace el mapa de las ciclovías de Santiago coloreadas por etapa. | `resultados/fig01_mapa_ciclovias_santiago.png` |
+| 3 | [`codigo/03_agrupar_sugerencias_ellmer.R`](codigo/03_agrupar_sugerencias_ellmer.R) | Envía cada sugerencia ciudadana a un modelo de lenguaje con `{ellmer}` y le pide una categoría de una lista fija. Guarda el resultado junto al nombre del modelo y la fecha. | `resultados/tab01_sugerencias_agrupadas.csv` |
+| 4 | [`index.qmd`](index.qmd) | Informe: resume tramos y km por etapa y tipo, muestra el mapa, la tabla de sugerencias por categoría (con el modelo usado) y un anexo para revisar cada clasificación. | `index.pdf` |
 
-Para repetir la clasificación (por ejemplo, con otro modelo), borra `resultados/tab01_sugerencias_agrupadas.csv` y vuelve a renderizar.
+Para repetir la clasificación (por ejemplo, con otro modelo), ejecuta de nuevo el script 3 y vuelve a renderizar el informe.
 
 ## Preparación
 
@@ -81,7 +82,7 @@ Como el informe está en español, instala también el soporte de idioma:
 tlmgr install babel-spanish hyphen-spanish
 ```
 
-Para generar el informe, usa el botón **Render** en RStudio o:
+Para generar el informe, primero ejecuta los scripts de `codigo/` en orden (01, 02 y 03) y luego usa el botón **Render** en RStudio o:
 
 ``` bash
 quarto render index.qmd
@@ -89,7 +90,7 @@ quarto render index.qmd
 
 ## Modelo de lenguaje: elige una opción
 
-El paso 5 necesita un modelo de lenguaje. Puedes usar un modelo **en la nube (API)** o un modelo **local**.
+El script 3 necesita un modelo de lenguaje. Puedes usar un modelo **en la nube (API)** o un modelo **local**.
 
 |   | API (Gemini) | Local (Ollama) |
 |----|----|----|
@@ -98,7 +99,7 @@ El paso 5 necesita un modelo de lenguaje. Puedes usar un modelo **en la nube (AP
 | Requisito | Una API key | Suficiente memoria RAM |
 | Función en `{ellmer}` | `chat_google_gemini()` | `chat_ollama()` |
 
-Por defecto, `index.qmd` usa un modelo local. Para cambiar de opción, edita el bloque `ellmer`: reemplaza `chat_ollama(model = modelo, ...)` por `chat_google_gemini(...)` y cambia `modelo` en el bloque `setup` para que el informe diga qué modelo se usó.
+Por defecto, `codigo/03_agrupar_sugerencias_ellmer.R` usa un modelo local. Para cambiar de opción, reemplaza `chat_ollama(model = modelo, ...)` por `chat_google_gemini(...)` y cambia el nombre en `modelo <- "..."` para que el informe diga qué modelo se usó.
 
 ### Opción A: modelo por API (Gemini)
 
@@ -159,7 +160,7 @@ chat <- chat_ollama(model = "llama3.2")
 chat$chat("Responde solo: estamos ready!!")
 ```
 
-El nombre del modelo que descargaste es el que va en `modelo <- "..."`, en el bloque `setup` de `index.qmd`.
+El nombre del modelo que descargaste es el que va en `modelo <- "..."`, al inicio de `codigo/03_agrupar_sugerencias_ellmer.R`.
 
 ## Tres reglas mínimas de reproducibilidad
 
@@ -173,7 +174,7 @@ Además, los nombres de archivos y columnas siguen estas reglas: sin espacios, t
 
 Declaramos dónde y cómo se usó IA en este proyecto:
 
-- `index.qmd`, bloque `ellmer`: un modelo de lenguaje asigna una categoría a cada sugerencia. El modelo usado queda registrado en `resultados/tab01_sugerencias_agrupadas.csv` y en el informe. La clasificación final fue revisada por una persona.
+- `codigo/03_agrupar_sugerencias_ellmer.R`: un modelo de lenguaje asigna una categoría a cada sugerencia. El modelo usado queda registrado en `resultados/tab01_sugerencias_agrupadas.csv` y en el informe. La clasificación final fue revisada por una persona.
 - Por ejemplo, yo usé Claude (Anthropic) para editar el README y el código.
 
 La autora o autor responde por el código y los resultados, aunque parte los haya generado una IA.

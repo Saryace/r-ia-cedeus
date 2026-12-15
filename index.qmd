@@ -19,40 +19,18 @@ execute:
 ```{r}
 #| label: setup
 
+# Este informe solo lee los resultados de los scripts de codigo/.
+# Antes de renderizar, ejecuta 01_, 02_ y 03_ en orden.
 library(tidyverse)
 library(sf)
-library(janitor)
 library(knitr)
-library(ellmer)
 
-# Modelo de lenguaje usado para agrupar las sugerencias.
-# Si lo cambias, borra resultados/tab01_sugerencias_agrupadas.csv y vuelve a renderizar.
-modelo <- "llama3.2"
-
-dir.create("datos/procesados", showWarnings = FALSE, recursive = TRUE)
-dir.create("resultados", showWarnings = FALSE)
+ciclovias_santiago <- st_read("datos/procesados/ciclovias_santiago.gpkg", quiet = TRUE)
+sugerencias_agrupadas <- read_csv("resultados/tab01_sugerencias_agrupadas.csv")
 ```
 
 ```{r}
-#| label: datos-ciclovias
-
-ruta_santiago <- "datos/procesados/ciclovias_santiago.gpkg"
-
-if (file.exists(ruta_santiago)) {
-  ciclovias_santiago <- st_read(ruta_santiago, quiet = TRUE)
-} else {
-  ciclovias_santiago <- st_read(
-    "datos/originales/CICLOVnac_jul2026/SHP/CICLOVIA_jul2026.shp",
-    quiet = TRUE
-  ) |>
-    clean_names() |>
-    filter(comuna == "Santiago") |>
-    # El shapefile mezcla tramos con coordenada Z (altura) y tramos sin ella,
-    # lo que hace fallar geom_sf(). Como el mapa es 2D, eliminamos la Z.
-    st_zm()
-
-  st_write(ciclovias_santiago, ruta_santiago, quiet = TRUE)
-}
+#| label: resumen-ciclovias
 
 n_tramos <- nrow(ciclovias_santiago)
 km_total <- sum(ciclovias_santiago$km, na.rm = TRUE)
@@ -113,68 +91,18 @@ La @fig-mapa muestra los tramos según su etapa.
 ```{r}
 #| label: fig-mapa
 #| fig-cap: "Ciclovías de la comuna de Santiago según su etapa. Fuente: catastro nacional de ciclovías, julio 2026."
-#| fig-width: 7
-#| fig-height: 7
+#| out-width: "85%"
 
-mapa <- ggplot(ciclovias_santiago) +
-  geom_sf(aes(color = etapa), linewidth = 0.8) +
-  scale_color_viridis_d() +
-  labs(color = "Etapa") +
-  theme_minimal() +
-  theme(legend.position = "bottom")
-
-ggsave("resultados/fig01_mapa_ciclovias_santiago.png",
-       mapa, width = 7, height = 7, dpi = 300)
-
-mapa
+include_graphics("resultados/fig01_mapa_ciclovias_santiago.png")
 ```
 
 # Sugerencias ciudadanas
 
 ```{r}
-#| label: ellmer
+#| label: resumen-sugerencias
 
-ruta_clasificacion <- "resultados/tab01_sugerencias_agrupadas.csv"
-
-sugerencias <- read_csv("datos/originales/sugerencias_ciclovias_cehu_2019.csv")
-
-categorias <- c("Más infraestructura", "Conectividad", "Seguridad y diseño",
-                "Educación y fiscalización", "Mantención", "Otros")
-
-# El LLM solo se llama si no existe una clasificación guardada.
-# Así el informe da siempre el mismo resultado y no depende de Ollama.
-if (!file.exists(ruta_clasificacion)) {
-
-  chat <- chat_ollama(
-    model = modelo,
-    system_prompt = paste(
-      "Eres experta en movilidad urbana y planificación de ciclovías.",
-      "Clasificas sugerencias ciudadanas para resumirlas en un informe,",
-      "por eso cada sugerencia va en una sola categoría de esta lista:",
-      paste(categorias, collapse = ", ")
-    )
-  )
-
-  # Una consulta por sugerencia: así el modelo no tiene que copiar el texto
-  # y el resultado vuelve en el mismo orden que las sugerencias.
-  clasificacion <- parallel_chat_structured(
-    chat,
-    as.list(paste("Sugerencia:", sugerencias$sugerencia)),
-    type = type_object(
-      categoria = type_enum(categorias, "Categoría asignada")
-    )
-  )
-
-  sugerencias |>
-    mutate(categoria = clasificacion$categoria) |>
-    mutate(modelo = modelo, fecha_clasificacion = Sys.Date()) |>
-    write_csv(ruta_clasificacion)
-}
-
-sugerencias_agrupadas <- read_csv(ruta_clasificacion)
-
-# El modelo y la fecha se leen del archivo, no del código:
-# así el informe dice qué modelo generó realmente la clasificación.
+# El modelo y la fecha se leen del CSV que generó 03_:
+# así el informe dice qué modelo hizo realmente la clasificación.
 modelo_usado <- unique(sugerencias_agrupadas$modelo)
 fecha_usada  <- unique(sugerencias_agrupadas$fecha_clasificacion)
 sin_categoria <- sum(is.na(sugerencias_agrupadas$categoria))
@@ -186,7 +114,7 @@ resumen <- sugerencias_agrupadas |>
   arrange(desc(porcentaje))
 ```
 
-La encuesta CEHU 2019 recoge `r nrow(sugerencias)` sugerencias distintas para mejorar las ciclovías, cada una con el porcentaje de personas que la mencionó. Muchas expresan la misma idea con otras palabras, por lo que las agrupamos en `r length(categorias)` categorías.
+La encuesta CEHU 2019 recoge `r nrow(sugerencias_agrupadas)` sugerencias distintas para mejorar las ciclovías, cada una con el porcentaje de personas que la mencionó. Muchas expresan la misma idea con otras palabras, por lo que las agrupamos en `r n_distinct(sugerencias_agrupadas$categoria, na.rm = TRUE)` categorías.
 
 La clasificación la hizo el modelo de lenguaje **`r modelo_usado`**, ejecutado de forma local con Ollama y el paquete `{ellmer}` de R, el `r format(as.Date(fecha_usada), "%d-%m-%Y")`. Al correr en el computador, los datos no se enviaron a terceros. `r if (sin_categoria > 0) paste0("El modelo dejó ", sin_categoria, " sugerencias sin categoría.") else "El modelo asignó una categoría a todas las sugerencias."` El resultado fue revisado por una persona.
 
@@ -208,13 +136,13 @@ El detalle de cada sugerencia y su categoría está en el Anexo.
 # Uso de inteligencia artificial
 
 - Las categorías de la @tbl-categorias las asignó el modelo `r modelo_usado` (Ollama) y fueron revisadas por una persona. La clasificación queda guardada en `resultados/tab01_sugerencias_agrupadas.csv`, junto al nombre del modelo y la fecha.
-- Un LLM puede dar resultados distintos entre ejecuciones y entre modelos. Para repetir la clasificación, borra ese archivo y vuelve a renderizar el informe.
-- Se usó Claude Antropic para errores de consola y selección de paquetes y funciones.
+- Un LLM puede dar resultados distintos entre ejecuciones y entre modelos. Para repetir la clasificación, ejecuta de nuevo `codigo/03_agrupar_sugerencias_ellmer.R` y vuelve a renderizar el informe.
+- Se usó Claude (Anthropic) para errores de consola y selección de paquetes y funciones.
 
 # Datos
 
-- (**Catastro nacional de ciclovías, julio 2026.**)[https://www.arcgis.com/apps/dashboards/d2c380a49743480e86a628daeb696e9f#]
-- (**Sugerencias ciudadanas sobre ciclovías, CEHU 2019.**)[https://catalogo.minvu.cl/cgi-bin/koha/opac-retrieve-file.pl?id=2083a23e7f248844bd637d7a0f3a6163]
+- [**Catastro nacional de ciclovías, julio 2026.**](https://www.arcgis.com/apps/dashboards/d2c380a49743480e86a628daeb696e9f#)
+- [**Sugerencias ciudadanas sobre ciclovías, CEHU 2019.**](https://catalogo.minvu.cl/cgi-bin/koha/opac-retrieve-file.pl?id=2083a23e7f248844bd637d7a0f3a6163)
 
 # Anexo: clasificación de cada sugerencia {.unnumbered}
 
