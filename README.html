@@ -369,6 +369,41 @@ un informe PDF hecho con Quarto (<code>index.qmd</code>).</p>
 tocan</strong>, <strong>todo se hace con código</strong> y <strong>todo
 lo que genera la IA se revisa</strong> antes de usarlo.</p>
 </div>
+<div id="presentaciones" class="section level2">
+<h2>Presentaciones</h2>
+<p>Las diapositivas de las dos clases están en la carpeta <a href="ppt/"><code>ppt/</code></a>:</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Clase</th>
+<th>Archivo</th>
+<th>Contenidos</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Introducción a R y reproducibilidad</td>
+<td><a href="ppt/2026-intro-r-repro.pptx"><code>2026-intro-r-repro.pptx</code></a></td>
+<td>Qué es la reproducibilidad, proyectos y rutas relativas, nombrar
+archivos y variables, scripts <code>.R</code> vs. documentos Quarto
+<code>.qmd</code>, tres reglas mínimas, <code>{renv}</code> y
+Git/GitHub.</td>
+</tr>
+<tr class="even">
+<td>Flujos de trabajo con R e inteligencia artificial</td>
+<td><a href="ppt/2026-intro-r-llm.pptx"><code>2026-intro-r-llm.pptx</code></a></td>
+<td>Uso responsable de la IA en investigación, qué es un LLM, tokens y
+prompts, privacidad y datos sintéticos, chat web vs. API vs. modelo
+local, y cómo usar Ollama desde R con <code>{ellmer}</code>.</td>
+</tr>
+</tbody>
+</table>
+</div>
 <div id="estructura-del-proyecto" class="section level2">
 <h2>Estructura del proyecto</h2>
 <pre><code>r-ia-cedeus/
@@ -378,6 +413,9 @@ lo que genera la IA se revisa</strong> antes de usarlo.</p>
 │   │   └── sugerencias_ciclovias_cehu_2019.csv
 │   └── procesados/                        # lo genera el código
 ├── resultados/                            # figuras y tablas generadas
+├── ppt/                                   # presentaciones de las dos clases
+│   ├── 2026-intro-r-repro.pptx
+│   └── 2026-intro-r-llm.pptx
 ├── index.qmd                              # informe en Quarto (todo el análisis)
 ├── renv.lock                              # versiones de los paquetes
 ├── r-ia-cedeus.Rproj
