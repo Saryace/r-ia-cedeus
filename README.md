@@ -8,7 +8,7 @@ Material del taller **"Introducción a R y reproducibilidad"** y **"Flujos de tr
 
 Si usas este material, por favor cítalo así:
 
-> Acevedo Godoy, S. (2026). *R para el análisis de datos: reproducibilidad, flujos de trabajo e inteligencia artificial* [Software]. Zenodo. https://doi.org/10.5281/zenodo.XXXXXXX
+> Acevedo Godoy, S. (2026). *R para el análisis de datos: reproducibilidad, flujos de trabajo e inteligencia artificial* [Software]. Zenodo. https://doi.org/10.5281/zenodo.10.5281/zenodo.25362227
 
 En BibTeX:
 
