@@ -3,7 +3,7 @@ message: "Si usas este material, por favor cítalo así:"
 title: "R para el análisis de datos: reproducibilidad, flujos de trabajo e inteligencia artificial"
 type: software
 authors:
-  - family-names: Acevedo Godoy
+  - family-names: Acevedo
     given-names: Sara
     orcid: "https://orcid.org/0000-0003-3203-2106"  
 doi: 10.5281/zenodo.25362227
