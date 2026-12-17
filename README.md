@@ -2,6 +2,27 @@
 
 Material del taller **"Introducción a R y reproducibilidad"** y **"Flujos de trabajo con R e inteligencia artificial"** (CEDEUS, 2026).
 
+## Cómo citar
+
+Si usas este material, por favor cítalo así:
+
+> Acevedo (2026). *R para el análisis de datos: reproducibilidad, flujos de trabajo e inteligencia artificial* (Versión 1.0.0) [Software]. https://github.com/Saryace/r-ia-cedeus
+
+En BibTeX:
+
+```bibtex
+@software{acevedo_godoy_2026_r_ia_cedeus,
+  author  = {Acevedo Godoy, Sara},
+  title   = {R para el análisis de datos: reproducibilidad, flujos de trabajo e inteligencia artificial},
+  year    = {2026},
+  version = {1.0.0},
+  url     = {https://github.com/Saryace/r-ia-cedeus},
+  license = {MIT}
+}
+```
+
+También puedes usar el botón **"Cite this repository"** en la barra lateral del repositorio.
+
 ## Descripción
 
 Este proyecto muestra un flujo de trabajo completo y reproducible en R. A partir del catastro nacional de ciclovías (julio 2026) se filtra la comuna de **Santiago** y se hace un mapa. Luego se usa un modelo de lenguaje desde R, con el paquete [{ellmer}](https://ellmer.tidyverse.org/), para agrupar en categorías las sugerencias ciudadanas sobre ciclovías. Todo termina en un informe PDF hecho con Quarto (`index.qmd`).
@@ -13,7 +34,7 @@ Practicamos tres hábitos: **los datos originales no se tocan**, **todo se hace 
 Las diapositivas de las dos clases están en la carpeta [`ppt/`](ppt/):
 
 | Clase | Archivo | Contenidos |
-|----|----|----|
+|------------------------|------------------------|------------------------|
 | Introducción a R y reproducibilidad | [`2026-intro-r-repro.pptx`](ppt/2026-intro-r-repro.pptx) | Qué es la reproducibilidad, proyectos y rutas relativas, nombrar archivos y variables, scripts `.R` vs. documentos Quarto `.qmd`, tres reglas mínimas, `{renv}` y Git/GitHub. |
 | Flujos de trabajo con R e inteligencia artificial | [`2026-intro-r-llm.pptx`](ppt/2026-intro-r-llm.pptx) | Uso responsable de la IA en investigación, qué es un LLM, tokens y prompts, privacidad y datos sintéticos, chat web vs. API vs. modelo local, y cómo usar Ollama desde R con `{ellmer}`. |
 
@@ -45,7 +66,7 @@ r-ia-cedeus/
 El código está separado en scripts que se ejecutan en orden. El informe `index.qmd` solo lee lo que generan los scripts y arma el PDF.
 
 | Orden | Archivo | Qué hace | Genera |
-|---|---|---|---|
+|------------------|------------------|------------------|------------------|
 | 1 | [`codigo/01_filtrar_ciclovias_santiago.R`](codigo/01_filtrar_ciclovias_santiago.R) | Lee el shapefile nacional, limpia los nombres de columnas, filtra la comuna de Santiago y elimina la coordenada Z (el archivo mezcla tramos 2D y 3D). | `datos/procesados/ciclovias_santiago.gpkg` |
 | 2 | [`codigo/02_mapa_ciclovias_santiago.R`](codigo/02_mapa_ciclovias_santiago.R) | Hace el mapa de las ciclovías de Santiago coloreadas por etapa. | `resultados/fig01_mapa_ciclovias_santiago.png` |
 | 3 | [`codigo/03_agrupar_sugerencias_ellmer.R`](codigo/03_agrupar_sugerencias_ellmer.R) | Envía cada sugerencia ciudadana a un modelo de lenguaje con `{ellmer}` y le pide una categoría de una lista fija. Guarda el resultado junto al nombre del modelo y la fecha. | `resultados/tab01_sugerencias_agrupadas.csv` |
@@ -93,7 +114,7 @@ quarto render index.qmd
 El script 3 necesita un modelo de lenguaje. Puedes usar un modelo **en la nube (API)** o un modelo **local**.
 
 |   | API (Gemini) | Local (Ollama) |
-|----|----|----|
+|------------------------|------------------------|------------------------|
 | Privacidad | Los datos van a un tercero | Los datos no salen de tu computador |
 | Costo | Capa gratuita, luego se paga por token | Gratis (solo electricidad) |
 | Requisito | Una API key | Suficiente memoria RAM |
@@ -128,7 +149,7 @@ Con [Ollama](https://ollama.com) el modelo corre **en tu propio computador**: lo
 **1. Instalar Ollama** desde [**https://ollama.com/download**](https://ollama.com/download){.uri}:
 
 | Sistema | Cómo instalar |
-|----|----|
+|------------------------------------|------------------------------------|
 | **macOS** | Descarga la app, muévela a *Aplicaciones* y ábrela. Queda un ícono en la barra de menú. |
 | **Windows** | Descarga y ejecuta el instalador `.exe`. |
 | **Linux** | Sigue el comando de instalación indicado en la página de descarga. |
@@ -144,7 +165,7 @@ Si aparece un número de versión, quedó instalado. Si dice `command not found`
 **3. Elegir y descargar un modelo según tu RAM.** El modelo debe caber en la memoria del computador; si es demasiado grande, funcionará extremadamente lento.
 
 | RAM de tu computador | Tamaño de modelo recomendado | Ejemplo |
-|----|----|----|
+|------------------------|------------------------|------------------------|
 | 8 GB | Pequeño (1–4 mil millones de parámetros, \~2–3 GB) | `ollama pull llama3.2` |
 | 16 GB | Mediano (7–12 mil millones de parámetros, \~5–8 GB) | `ollama pull qwen3.5:9b` |
 | 32 GB o más | Grande (14–30 mil millones de parámetros) | Explora el [catálogo de Ollama](https://ollama.com/library) |
