@@ -1,23 +1,25 @@
 # Ciclovías en la comuna de Santiago: R, reproducibilidad e IA
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25362227.svg)](https://doi.org/10.5281/zenodo.25362227)
+
 Material del taller **"Introducción a R y reproducibilidad"** y **"Flujos de trabajo con R e inteligencia artificial"** (CEDEUS, 2026).
 
 ## Cómo citar
 
 Si usas este material, por favor cítalo así:
 
-> Acevedo (2026). *R para el análisis de datos: reproducibilidad, flujos de trabajo e inteligencia artificial* (Versión 1.0.0) [Software]. https://github.com/Saryace/r-ia-cedeus
+> Acevedo Godoy, S. (2026). *R para el análisis de datos: reproducibilidad, flujos de trabajo e inteligencia artificial* [Software]. Zenodo. https://doi.org/10.5281/zenodo.XXXXXXX
 
 En BibTeX:
 
 ```bibtex
 @software{acevedo_godoy_2026_r_ia_cedeus,
-  author  = {Acevedo Godoy, Sara},
-  title   = {R para el análisis de datos: reproducibilidad, flujos de trabajo e inteligencia artificial},
-  year    = {2026},
-  version = {1.0.0},
-  url     = {https://github.com/Saryace/r-ia-cedeus},
-  license = {MIT}
+  author    = {Acevedo Godoy, Sara},
+  title     = {R para el análisis de datos: reproducibilidad, flujos de trabajo e inteligencia artificial},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25362227},
+  url       = {https://doi.org/10.5281/zenodo.25362227}
 }
 ```
 
